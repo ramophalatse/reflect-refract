@@ -286,7 +286,7 @@ const LENSES = [
 const SPEC = ['#6fb8ec','#9a86e2','#d08fc8','#f5a983'];
 const KEY = 'rr26-prework-v1', MINE = 'rr26-mine', DAY = 864e5;
 const SB_URL = 'https://cwnlofcrstwxoemzyazm.supabase.co', SB_KEY = 'sb_publishable_YR2yvumMz2KJdYWv8-YmWw_twduUCXn';
-let state = {}, token = '', akey = '', admin = false, me = false, cfg = {}, cfgKey = '', done = [], who = [], resp = [], mine = null, loaded = false, toldMe = false;
+let state = {}, token = '', akey = '', admin = false, me = false, cfg = {}, cfgKey = '', done = [], who = [], resp = [], open = false, mine = null, loaded = false, toldMe = false;
 const ls = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 async function rpc(fn, args) {
@@ -426,8 +426,10 @@ const roB = new ResizeObserver(drawTrend); roB.observe($('#trend'));
 /* report */
 const vals = (k, f) => resp.map(a => a?.[k]?.[f]);
 function report() {
-  const n = resp.length;
-  $('#rN').textContent = n ? `${n} answer${n > 1 ? 's' : ''} in. This report updates live as people submit.` : 'Waiting for answers. This report builds itself as each one arrives.';
+  const n = resp.length, due = parseDay(cfg.due);
+  $$('#rp section.rp:not(:first-child)').forEach(s => s.hidden = !open || !n); $('#copy').hidden = !open || !n;
+  if (!open) { $('#rN').textContent = `Locked until all ${size()} have submitted${due ? ' or ' + fmt(due) + ' has passed' : ''}. Opening it all at once means no answer can be matched to when someone sent it.`; return; }
+  $('#rN').textContent = n ? `${n} answer${n > 1 ? 's' : ''} in.` : 'No answers were submitted.';
   if (!n) return;
   const rows = LENSES.map(([id, name, col]) => { const v = vals('mm', id).map(s => STAGES.indexOf(s)).filter(i => i >= 0).sort((a, b) => a - b), c = [0, 0, 0, 0]; v.forEach(i => c[i]++);
     const lo = v.length ? v[0] : 0, hi = v.length ? v[v.length - 1] : 0, m = v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null; return { id, name, col, c, lo, sp: hi - lo, m }; });
@@ -478,7 +480,7 @@ function route() {
   $('#v-pw').toggleAttribute('aria-current', !r); $('#v-rp').toggleAttribute('aria-current', r);
   (r ? $('#v-rp') : $('#v-pw')).setAttribute('aria-current', 'page');
   $('#h1').textContent = r ? 'Team report' : 'Your pre-work';
-  $('#sub').textContent = r ? 'Live from everyone\'s submissions. Open it with the co-facilitator first; reveal it in the room.' : ''; $('#sub').hidden = !r;
+  $('#sub').textContent = r ? 'Opens once everyone has submitted or the due date has passed. Open it with the co-facilitator first; reveal it in the room.' : ''; $('#sub').hidden = !r;
 }
 addEventListener('hashchange', route);
 
@@ -499,7 +501,7 @@ async function refresh() {
     const k = JSON.stringify(cfg.commitments || null);
     if (k !== cfgKey) { cfgKey = k; if (!$('#pw').contains(document.activeElement)) build(); }
     done = (s.done || []).map(at => ({ at: +at || 0 })); who = Array.isArray(s.names) ? s.names : [];
-    resp = (s.responses || []).filter(a => a && typeof a === 'object');
+    resp = (s.responses || []).filter(a => a && typeof a === 'object'); open = !!s.open;
     if (admin !== was) { $('#views').hidden = !admin; route(); }
     drawAll(); showNames(); fillSettings(); if (admin) report(); update();
     if (me && !toldMe) { toldMe = true; status(mine ? 'You have already submitted. Changes here update your answers when you press the button.' : 'You already submitted from another phone or browser.'); }
