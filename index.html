@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflect &amp; Refract pre-work</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful but working: a team workbook that feels like a design studio made it
+   IDEA the masthead's stack of frosted acrylic sheets: every task is a pane of tinted glass, light splitting into a spectrum as you finish
+   PICTURE the masthead full width, a team progress pane whose six acrylic sheets tint as teammates submit, then a sticky glass meter
+   COLOUR white ground with blurred sky, violet and peach light; black ink like "reflect"; spectrum gradient for progress and the one CTA
+   TYPE Righteous (retro geometric, after New Cordial in the masthead) + Figtree
+   LAYOUT masthead band full bleed, intro pane overlapping its foot, team pane, sticky meter, then one 860px column of glass panes */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfd,#0d0b1a);--ink:light-dark(#121018,#f4f2ff);--muted:light-dark(#4f4a63,#bdb6d9);--glass:light-dark(rgba(255,255,255,.58),rgba(255,255,255,.06));--glass2:light-dark(rgba(255,255,255,.78),rgba(255,255,255,.10));--edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));--line:light-dark(rgba(90,74,138,.18),rgba(255,255,255,.14));--field:light-dark(rgba(255,255,255,.72),rgba(13,11,26,.45));--shade:light-dark(rgba(70,50,140,.14),rgba(0,0,0,.4));--blue:#5aaee8;--sky:#8fc6ef;--violet:#9479dc;--plum:#574578;--orchid:#c98bd0;--peach:#f2a07e;--spec:linear-gradient(100deg,#6fb8ec 0%,#9a86e2 45%,#d08fc8 72%,#f5a983 100%)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.light{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40vmax 34vmax at 88% 18%,color-mix(in srgb,var(--sky) 42%,transparent),transparent 70%),radial-gradient(38vmax 32vmax at 6% 58%,color-mix(in srgb,var(--violet) 26%,transparent),transparent 70%),radial-gradient(42vmax 30vmax at 92% 92%,color-mix(in srgb,var(--peach) 34%,transparent),transparent 70%)}
+.mast{position:relative;margin:0;line-height:0}
+[hidden]{display:none!important}
+.mast img{display:block;width:100%;max-width:100%;height:min(52svh,600px,calc(100vw * 1028 / 2400));object-fit:cover;object-position:50% 56%}
+.mast::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(to bottom,transparent,var(--bg))}
+h1,h2,.n,.disp{font-family:Righteous,"Arial Rounded MT Bold",Arial,sans-serif;font-weight:400}
+.wrap{max-width:908px;margin:0 auto;padding:0 max(4vw,16px)}
+.pane{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 var(--edge),0 18px 40px -30px var(--shade)}
+.intro{position:relative;z-index:2;margin-top:clamp(-72px,-6vw,-20px);padding:clamp(22px,3.4vw,36px);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:end}
+.intro h1{margin:0 0 8px;font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.intro .sub{margin:0;font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:28em}
+.note{font-size:15px;color:var(--muted);border-left:3px solid transparent;border-image:var(--spec) 1;padding-left:14px}
+.note p{margin:0}
+.note p+p{margin-top:6px}
+.views{display:flex;gap:6px;margin-top:16px}
+.views a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font-weight:600;text-decoration:none}
+.views a[aria-current=page]{background:var(--spec);color:#16121f;border-color:rgba(255,255,255,.8)}
+.views a:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+/* team progress */
+.team{margin:18px 0 8px;padding:clamp(20px,3vw,32px);position:relative;overflow:hidden}
+.th{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:end;margin-top:6px}
+.team::before{content:"";position:absolute;inset:-30% 40% -40% -10%;background:var(--spec);opacity:.12;filter:blur(50px);pointer-events:none}
+.team>*{position:relative}
+.team h2{margin:0 0 2px;font-size:clamp(22px,3vw,28px)}
+.fig{position:relative;height:clamp(150px,24vw,230px);margin:14px 0 4px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pct{font-family:Righteous,Arial,sans-serif;font-size:clamp(68px,10vw,104px);line-height:1;margin:4px 0 2px;background:var(--spec);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content}
+.cnt{margin:0;font-weight:600;font-size:17px}.due{margin:2px 0 0;color:var(--muted);font-size:15px}
+.trend{position:relative;height:104px;margin-top:12px}.trend svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--muted);font:12px Figtree,Arial,sans-serif}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.names span{font-size:13px;font-weight:600;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge)}
+.meterbar{position:sticky;top:12px;z-index:5;margin:16px 0 8px;padding:12px 16px;border-radius:999px;display:flex;align-items:center;gap:16px}
+.meter{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.meter a{display:block;height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.meter a::after{content:"";position:absolute;inset:0;background:var(--spec);background-size:600% 100%;opacity:0;transition:opacity .4s}
+.meter a:nth-child(1)::after{background-position:0 0}
+.meter a:nth-child(2)::after{background-position:20% 0}
+.meter a:nth-child(3)::after{background-position:40% 0}
+.meter a:nth-child(4)::after{background-position:60% 0}
+.meter a:nth-child(5)::after{background-position:80% 0}
+.meter a:nth-child(6)::after{background-position:100% 0}
+.meter a.on::after{opacity:1}
+.meter a:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+#meterTxt{margin:0;font-weight:600;font-size:15px;white-space:nowrap}
+main{padding-bottom:40px}
+section.task{margin:18px 0;padding:clamp(20px,3vw,32px);position:relative;overflow:hidden}
+section.task::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 45%)}
+section.task>*{position:relative}
+.task h2{margin:0 0 6px;font-size:clamp(22px,3vw,28px);line-height:1.15;display:flex;gap:14px;align-items:center}
+.n{flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;font-size:20px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 70%,white),var(--c));border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 14px -8px var(--c);text-shadow:0 1px 2px rgba(40,20,80,.35)}
+.tick{margin-left:auto;font:600 14px Figtree,Arial,sans-serif;white-space:nowrap}
+.tick.done{padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,var(--glass2));border:1px solid var(--edge)}
+.lead{margin:0 0 14px;color:var(--muted);max-width:62ch}
+.who{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;margin-bottom:10px;background:var(--glass2);border:1px solid var(--edge)}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;font:16px/1.45 Figtree,Arial,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:inset 0 1px 2px var(--shade)}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--c,var(--violet)) 45%,transparent);border-color:var(--c,var(--violet))}
+::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+.area{margin:24px 0 8px;font-size:19px}
+.area small{display:block;margin-top:2px;font:500 14px/1.4 Figtree,Arial,sans-serif;color:var(--muted)}
+.com{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:14px 16px;margin:10px 0}
+.com p{margin:0 0 10px;font-weight:600}
+.com .seg{margin-bottom:0}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.seg input,.mm input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:grid;place-items:center;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:14px;font-weight:500;text-align:center;cursor:pointer;line-height:1.2;transition:background .2s,border-color .2s}
+.seg label:hover,.mm label:hover{border-color:var(--c)}
+.seg label:nth-of-type(1){--k:var(--blue)}
+.seg label:nth-of-type(2){--k:var(--violet)}
+.seg label:nth-of-type(3){--k:var(--peach)}
+.seg label:nth-of-type(4){--k:#9a95a8}
+.seg input:checked+label{background:color-mix(in srgb,var(--k) 34%,var(--field));border-color:var(--k);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.seg input:focus-visible+label,.mm input:focus-visible+label{outline:3px solid var(--violet);outline-offset:2px}
+.mm{margin-top:8px}
+.mm-row{display:grid;grid-template-columns:8.5em repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.mm-head{font-size:14px;font-weight:700;color:var(--muted);padding:0 4px}
+.mm-lens{font-family:Righteous,Arial,sans-serif;font-size:17px;align-self:center}
+.mm label{display:block;height:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.35;cursor:pointer;background:var(--field);transition:background .2s,border-color .2s}
+.mm label b{display:none}
+.mm-row>div:nth-child(2){--k:var(--sky)}
+.mm-row>div:nth-child(3){--k:var(--violet)}
+.mm-row>div:nth-child(4){--k:var(--orchid)}
+.mm-row>div:nth-child(5){--k:var(--peach)}
+.mm input:checked+label{background:color-mix(in srgb,var(--k) 38%,var(--field));border-color:var(--k);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ssk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.send{margin:28px 0 0;padding:clamp(22px,3.4vw,36px);position:relative;overflow:hidden}
+.send::before{content:"";position:absolute;inset:auto -10% -60% 30%;height:140%;background:var(--spec);opacity:.22;filter:blur(40px);pointer-events:none}
+.send>*{position:relative}
+.send h2{margin:0 0 6px;font-size:clamp(26px,3.4vw,34px);line-height:1.1}
+.send p{margin:0 0 16px;max-width:60ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta{appearance:none;border:1px solid rgba(255,255,255,.8);border-radius:14px;min-height:50px;padding:0 24px;font:700 16px Figtree,Arial,sans-serif;background:var(--spec);color:#16121f;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 24px -14px #7d5fd0;transition:transform .15s}
+.cta:hover{transform:translateY(-1px)}
+.cta:active{transform:translateY(1px)}
+.cta:disabled{opacity:.55;cursor:default;transform:none}
+.cta:focus-visible,.ghost:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.ghost{appearance:none;background:var(--glass2);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 18px;font:600 15px Figtree,Arial,sans-serif;color:var(--ink);cursor:pointer}
+.status{font-weight:600;min-height:1.5em;margin-top:12px}
+.status.err{color:light-dark(#a3261a,#ff9c8f)}
+.fine{font-size:14px;color:var(--muted);margin:14px 0 0!important}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+footer{padding-top:8px;padding-bottom:48px;color:var(--muted);font-size:14px}
+/* report */
+.rp{margin:18px 0;padding:clamp(20px,3vw,32px)}
+.rp h2{margin:0 0 6px;font-size:clamp(22px,3vw,28px);line-height:1.15}
+.rh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+.lr{display:grid;grid-template-columns:9em minmax(0,1fr) 7em;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.lr.hd{border:0;padding:4px 0;font-size:13px;font-weight:700;color:var(--muted)}.lr.hd>div:nth-child(2){display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.ln b{font-family:Righteous,Arial,sans-serif;font-weight:400;font-size:17px;display:block}.ln span{font-size:13px;color:var(--muted);display:block}
+.hot{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--lc) 30%,var(--glass2));border:1px solid var(--edge)}
+.track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);min-height:48px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
+.track .cell+.cell{border-left:1px solid var(--line)}
+.spn{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:color-mix(in srgb,var(--lc) 35%,transparent)}
+.cell{position:relative;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:center;padding:6px}
+.cell i{width:15px;height:15px;border-radius:50%;background:linear-gradient(145deg,color-mix(in srgb,var(--lc) 55%,white),var(--lc));border:1.5px solid rgba(255,255,255,.9);box-shadow:0 2px 6px -2px var(--lc)}
+.sp{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:6px 0 4px}.leg span{display:flex;gap:6px;align-items:center}.leg i{width:12px;height:12px;border-radius:4px}
+.cr{padding:12px 0;border-top:1px solid var(--line)}.ct{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-bottom:6px}.ct b{font-weight:600}.ct span{font-size:13px;color:var(--muted)}
+.bar{display:flex;height:28px;border-radius:10px;overflow:hidden;background:var(--field);border:1px solid var(--line)}
+.bar span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#16121f}
+.v0{background:var(--blue)}.v1{background:var(--violet)}.v2{background:var(--peach)}.v3{background:#c9c5d3}
+ul.ev{margin:6px 0 0;padding-left:0;list-style:none}ul.ev li{padding:6px 0;border-top:1px dashed var(--line)}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:8px;white-space:nowrap;color:#16121f}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.card{padding:14px 16px;border:1px solid var(--edge);border-radius:16px;background:var(--glass2);font-size:15.5px;white-space:pre-wrap}
+.col h3{font-family:Righteous,Arial,sans-serif;font-weight:400;font-size:19px;margin:8px 0 0}.col .card{margin-top:8px}
+.empty{color:var(--muted);font-size:15px}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+@media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr);align-items:start}.intro{grid-template-columns:minmax(0,1fr);align-items:start}.mm-head{display:none}.mm-row{grid-template-columns:minmax(0,1fr);margin-bottom:18px}.mm-lens{margin-bottom:2px}.mm label b{display:block;margin-bottom:2px}.ssk{grid-template-columns:minmax(0,1fr)}.lr{grid-template-columns:minmax(0,1fr)}.lr.hd>div:first-child,.lr.hd>div:last-child{display:none}.sp{text-align:left}}
+@media(max-width:520px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.pair,.set{grid-template-columns:minmax(0,1fr)}.meterbar{gap:12px;padding:10px 14px;top:8px}.task h2{gap:12px}.n{width:38px;height:38px;font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.sheet{transition:opacity .8s ease}}
+@media(prefers-reduced-motion:reduce){.meter a::after,.seg label,.mm label,.cta{transition:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pane{background:var(--glass2)}}
+</style>
+</head>
+<body>
+<div class="light" aria-hidden="true"></div>
+<figure class="mast">
+  <img src="masthead.jpg" srcset="masthead-1200.jpg 1200w, masthead.jpg 2400w" sizes="100vw" width="2400" height="1028" alt="reflect &amp; refract">
+</figure>
+
+<div class="wrap">
+  <header class="intro pane">
+    <div>
+      <h1 id="h1">Your pre-work</h1>
+      <p class="sub" id="sub" hidden></p>
+      <nav class="views" id="views" aria-label="Views" hidden><a href="#prework" id="v-pw">Pre-work</a><a href="#report" id="v-rp">Team report</a></nav>
+    </div>
+  </header>
+
+  <section class="team pane" aria-live="polite">
+    <div class="th"><h2>Team progress</h2><p class="due" id="due"></p></div>
+    <div class="fig" id="sheetsFig" role="img" aria-label="Team progress"><svg id="sheets"></svg></div>
+    <div class="stats">
+      <div><div class="pct" id="pct">0%</div><p class="cnt" id="cnt">Connecting…</p></div>
+      <div><div class="trend"><svg id="trend" aria-label="Submissions over time"></svg></div><div class="names" id="names"></div></div>
+    </div>
+  </section>
+
+<div id="pw">
+  <div class="meterbar pane" aria-live="polite">
+    <nav class="meter" id="meter" aria-label="Jump to a task"><a href="#t1" aria-label="Task 1"></a><a href="#t2" aria-label="Task 2"></a><a href="#t3" aria-label="Task 3"></a><a href="#t4" aria-label="Task 4"></a><a href="#t5" aria-label="Task 5"></a><a href="#t6" aria-label="Task 6"></a></nav>
+    <p id="meterTxt">0 of 6 done</p>
+  </div>
+
+<main>
+  <section class="task pane" id="t1" style="--c:#5aaee8">
+    <h2><span class="n">1</span>Re-read your iEQ9 reports<span class="tick" data-t="1"></span></h2>
+    <span class="who">Bring on the day</span>
+    <p class="lead">Read your own report and the team report again. Note one pattern you watched yourself play out in 2026.</p>
+    <label class="f" for="pattern">One pattern I saw in myself this year</label>
+    <textarea id="pattern" data-k="pattern" placeholder="For example: I held back a concern in a project review and raised it later, one-on-one."></textarea>
+  </section>
+
+  <section class="task pane" id="t2" style="--c:#7f93e4">
+    <h2><span class="n">2</span>Score the April commitments<span class="tick" data-t="2"></span></h2>
+    <p class="lead">For each commitment from our April kickoff, pick what really happened.</p>
+    <div id="coms"></div>
+  </section>
+
+  <section class="task pane" id="t3" style="--c:#9479dc">
+    <h2><span class="n">3</span>Score our Maturity<span class="tick" data-t="3"></span></h2>
+    <p class="lead">Pick the description that matches your observation, not what we intend. Don't discuss it before the day.</p>
+    <div class="mm" id="mm"></div>
+  </section>
+
+  <section class="task pane" id="t4" style="--c:#b88ad6">
+    <h2><span class="n">4</span>Bring two examples<span class="tick" data-t="4"></span></h2>
+    <span class="who">Bring on the day</span>
+    <p class="lead">Real artefacts, not stories: a deck, a journey map, a prototype, a stakeholder email.</p>
+    <div class="pair">
+      <div><label class="f" for="proud">The 2026 work I'm proudest of</label><input type="text" id="proud" data-k="proud"></div>
+      <div><label class="f" for="sideways">The 2026 work that went sideways</label><input type="text" id="sideways" data-k="sideways"></div>
+    </div>
+  </section>
+
+  <section class="task pane" id="t5" style="--c:#df8fbd">
+    <h2><span class="n">5</span>Write the unsaid<span class="tick" data-t="5"></span></h2>
+    <p class="lead">One sentence about how we work that you haven't said out loud. It will be read aloud on the day, we just won't know who wrote it.</p>
+    <label class="f" for="unsaid">The thing we're not saying</label>
+    <textarea id="unsaid" data-k="unsaid"></textarea>
+  </section>
+
+  <section class="task pane" id="t6" style="--c:#f2a07e">
+    <h2><span class="n">6</span>Feedback for Ramo<span class="tick" data-t="6"></span></h2>
+    <p class="lead">Please share specific examples or behaviours.</p>
+    <div class="ssk">
+      <div><label class="f" for="start">Start</label><textarea id="start" data-k="start"></textarea></div>
+      <div><label class="f" for="stop">Stop</label><textarea id="stop" data-k="stop"></textarea></div>
+      <div><label class="f" for="keep">Keep</label><textarea id="keep" data-k="keep"></textarea></div>
+    </div>
+  </section>
+
+  <div class="send pane" id="send">
+    <h2>Send it anonymously</h2>
+    <p id="sendLine">Tasks 2 and 3 need a score on every line; the rest can be short. Your name is not attached.</p>
+    <div class="actions"><button class="cta" id="submit" type="button">Submit</button></div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+</main>
+</div>
+
+<div id="rp" hidden>
+  <section class="rp pane">
+    <div class="rh"><div><h2>Team report</h2><p class="lead" id="rN" style="margin:0">Waiting for answers.</p></div><button class="ghost" id="copy" type="button">Copy as text</button></div>
+  </section>
+  <section class="rp pane" style="--c:#9479dc"><h2>Maturity Mirror: spread before position</h2><p class="lead">One dot per person, no names. The tinted bar runs from the lowest to the highest score; the widest get eight minutes each.</p><div id="rLens"><p class="empty">No scores yet.</p></div></section>
+  <section class="rp pane"><h2>The Receipts: April commitments</h2><div class="leg"><span><i class="v0"></i>Kept</span><span><i class="v1"></i>Drifted</span><span><i class="v2"></i>Dropped</span><span><i class="v3"></i>Never started</span></div><div id="rCom"><p class="empty">No verdicts yet.</p></div></section>
+  <section class="rp pane"><h2>The Unsaid</h2><p class="lead">Shuffled. Sort each into Ours to fix, Needs escalation, or We accept it.</p><div class="cards" id="rUnsaid"></div></section>
+  <section class="rp pane"><h2>Start, Stop, Keep for Ramo</h2><div class="ssk" id="rSsk"></div></section>
+  <details class="rp pane" id="settings"><summary>Settings: team size, due date, April commitments</summary>
+    <div class="set"><div><label class="f" for="sSize">Team size</label><input type="number" id="sSize" min="1" max="20"></div><div><label class="f" for="sDue">Pre-work due</label><input type="date" id="sDue"></div></div>
+    <label class="f" for="sCom">April commitments, one per line as "Focus area | Commitment"</label><textarea id="sCom" rows="10"></textarea>
+    <p class="fine">Edit commitments before people start: renaming one after answers arrive separates it from them.</p>
+    <div class="actions" style="margin-top:12px"><button class="cta" id="sSave" type="button">Save settings</button><span id="sMsg" class="status" style="margin:0"></span></div>
+  </details>
+</div>
+<footer>Design Studio, Reflect and Refract 2026. Internal use only.</footer>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEFC = [
+  ['c1','Activate our Feeling Centre','Weather check-in at the start of every team session'],['c2','Activate our Feeling Centre','A ritual of appreciation at each quarterly review'],['c3','Activate our Feeling Centre','Say how it felt when giving feedback, not only what was wrong'],
+  ['c4','Build trust through healthy conflict','Disagree and commit as an explicit team norm'],['c5','Build trust through healthy conflict','A Devil\'s Advocate role in project reviews'],['c6','Build trust through healthy conflict','Ask "What are we not saying?" at quarterly reviews'],
+  ['c7','Own our impact story','Design Scorecard defined, baselined and agreed'],['c8','Own our impact story','A "so what" statement for every project'],['c9','Own our impact story','Demo Hour used to tell the impact story']
+].map(([id,a,t]) => ({id,a,t}));
+const AREA_WHY = { 'activate our feeling centre': 'Make it normal to say how we feel', 'build trust through healthy conflict': 'Disagree in the room, then commit', 'own our impact story': 'Show what our work changes for customers and the bank' };
+const ST = ['Kept','Drifted','Dropped','Never started'];
+const STAGES = ['Forming','Storming','Norming','Performing'];
+const LENSES = [
+  ['maturity','Maturity','#5aaee8',['Roles are fuzzy; we wait for Ramo to decide','Roles are contested; friction shows but is not resolved','Roles are clear; we resolve most issues without escalating','Roles flex as needed; we could run a month without Ramo and nothing slows']],
+  ['cohesion','Cohesion','#7f93e4',['Polite and careful; feelings stay out of the room','Tension shows in side conversations, not in the room','We disagree in the room and commit afterwards','Hard feedback is given directly and lands as care']],
+  ['discipline','Discipline','#9479dc',['Rituals sit on the calendar; attendance and preparation vary','Rituals happen but drift into status updates','Rituals run to purpose; commitments are tracked','We redesign our own rituals and kill those that do not earn their time']],
+  ['execution','Execution','#df8fbd',['Everything is a priority; work spreads thin','Priorities are set but often overridden','Clear portfolio focus; we say no, with reasons','We finish what we start; delivery is predictable']],
+  ['measurement','Measurement','#f2a07e',['We report activity: workshops held, decks shipped','Metrics exist but do not link to outcomes','Design Scorecard is live; every project has a "so what"','Stakeholders quote our numbers back to us']]
+];
+const SPEC = ['#6fb8ec','#9a86e2','#d08fc8','#f5a983'];
+const KEY = 'rr26-prework-v1', MINE = 'rr26-mine', DAY = 864e5;
+const SB_URL = 'https://cwnlofcrstwxoemzyazm.supabase.co', SB_KEY = 'sb_publishable_YR2yvumMz2KJdYWv8-YmWw_twduUCXn';
+let state = {}, token = '', akey = '', admin = false, me = false, cfg = {}, cfgKey = '', done = [], who = [], resp = [], mine = null, loaded = false, toldMe = false;
+const ls = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+async function rpc(fn, args) {
+  const h = { 'Content-Type': 'application/json', apikey: SB_KEY };
+  if (!SB_KEY.startsWith('sb_')) h.Authorization = 'Bearer ' + SB_KEY;
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(args) });
+  const b = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error(b?.message || r.statusText); e.code = String(b?.message || r.status); throw e; }
+  return b;
+}
+
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const size = () => Math.max(1, Math.min(20, parseInt(cfg.teamSize) || 6));
+const coms = () => { const r = Array.isArray(cfg.commitments) && cfg.commitments.length ? cfg.commitments : DEFC;
+  return r.slice(0, 30).map(x => ({ id: String(x?.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 48), a: String(x?.a || '').slice(0, 120), t: String(x?.t || '').slice(0, 200) })).filter(x => x.id && x.t); };
+const parseDay = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const sod = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const fmt = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const mix = a => [...a].sort((x, y) => hash(JSON.stringify(x)) - hash(JSON.stringify(y)));
+const lerp = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const specAt = t => { const s = Math.min(.999, Math.max(0, t)) * (SPEC.length - 1), i = Math.floor(s); return lerp(SPEC[i], SPEC[i + 1], s - i); };
+
+/* workbook */
+function build() {
+  let last = '';
+  $('#coms').innerHTML = coms().map(c => { const h = c.a && c.a !== last ? `<div class="area disp">${esc(c.a)}${AREA_WHY[c.a.toLowerCase()] ? `<small>${AREA_WHY[c.a.toLowerCase()]}</small>` : ''}</div>` : ''; last = c.a;
+    return h + `<div class="com"><p>${esc(c.t)}</p><div class="seg" role="radiogroup" aria-label="${esc(c.t)}">` +
+      ST.map((s, i) => `<input type="radio" name="${c.id}" id="${c.id}-${i}" value="${esc(s)}"><label for="${c.id}-${i}">${esc(s)}</label>`).join('') +
+      `</div></div>`; }).join('');
+  $('#mm').innerHTML = `<div class="mm-row"><span></span>${STAGES.map(s => `<span class="mm-head">${s}</span>`).join('')}</div>` +
+    LENSES.map(([id, name, , cells]) => `<div class="mm-row" role="radiogroup" aria-label="${name}"><span class="mm-lens">${name}</span>` +
+      cells.map((c, i) => `<div><input type="radio" name="${id}" id="${id}-${i}" value="${STAGES[i]}"><label for="${id}-${i}"><b>${STAGES[i]}</b>${esc(c)}</label></div>`).join('') + `</div>`).join('');
+  fill(); update();
+}
+const fill = () => {
+  $$('[data-k]').forEach(el => { if (document.activeElement !== el) el.value = state[el.dataset.k] || ''; });
+  $$('#pw input[type=radio]').forEach(el => { el.checked = state[el.name] === el.value; });
+};
+const has = k => String(state[k] || '').trim() !== '';
+const tasks = () => [
+  has('pattern'),
+  coms().every(c => has(c.id)),
+  LENSES.every(([id]) => has(id)),
+  has('proud') && has('sideways'),
+  has('unsaid'),
+  has('start') && has('stop') && has('keep')
+];
+const update = () => {
+  const d = tasks(), n = d.filter(Boolean).length;
+  $$('#meter a').forEach((s, i) => { s.classList.toggle('on', d[i]); s.setAttribute('aria-label', `Task ${i + 1}${d[i] ? ', done' : ''}`); });
+  $('#meterTxt').textContent = n === 6 ? 'All 6 done' : `${n} of 6 done`;
+  $$('.tick').forEach(t => { const ok = d[+t.dataset.t - 1]; t.textContent = ok ? 'Done' : ''; t.classList.toggle('done', ok); });
+  $('#submit').textContent = mine ? 'Update my answers' : 'Submit';
+};
+const status = (m, err) => { const s = $('#status'); s.textContent = m; s.classList.toggle('err', !!err); };
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.closest || !el.closest('#pw')) return;
+  if (el.dataset && el.dataset.k) state[el.dataset.k] = el.value;
+  else if (el.type === 'radio') state[el.name] = el.value;
+  else return;
+  save(); update(); if ($('#status').textContent && !mine) status('');
+});
+
+$('#submit').addEventListener('click', async () => {
+  if (!token) { status('Open this page from your personal link to submit. Ask Ramo if you need it again.', true); return; }
+  const cs = coms(), missC = cs.filter(c => !ST.includes(state[c.id])).length, missL = LENSES.filter(([id]) => !STAGES.includes(state[id])).length;
+  if (missC || missL) { status(`Still to score: ${[missC ? missC + ' commitment' + (missC > 1 ? 's' : '') : '', missL ? missL + ' maturity lens' + (missL > 1 ? 'es' : '') : ''].filter(Boolean).join(' and ')}.`, true); location.hash = missC ? '#t2' : '#t3'; return; }
+  const t = k => String(state[k] || '').trim().slice(0, 600);
+  const a = { com: {}, mm: {}, unsaid: t('unsaid'), start: t('start'), stop: t('stop'), keep: t('keep') };
+  cs.forEach(c => { a.com[c.id] = state[c.id]; });
+  LENSES.forEach(([id]) => a.mm[id] = state[id]);
+  const btn = $('#submit'); btn.disabled = true; status('Sending…');
+  try {
+    const m = mine?.rid && mine?.sk ? mine : { rid: crypto.randomUUID(), sk: hex(24) };
+    await rpc('rr_submit', { p_token: token, p_rid: m.rid, p_secret: m.sk, p_a: a });
+    const first = !mine; mine = m; ls.set(MINE, JSON.stringify(m)); me = true; toldMe = true;
+    status(first ? 'Sent. Thank you. You can come back and update your answers until we meet.' : 'Updated.');
+    update(); refresh();
+  } catch (err) {
+    const c = String(err?.code || '');
+    status(c.includes('already_submitted') ? 'You already submitted from another phone or browser. Update your answers there, or ask Ramo to reset yours.' : c.includes('not_allowed') ? 'This link is not recognised. Ask Ramo for your personal link.' : 'Could not send just now. Your answers are kept on this device; try again in a minute.', true);
+  } finally { btn.disabled = false; }
+});
+
+/* team progress */
+function drawSheets() {
+  const s = $('#sheets'), W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const N = size(), n = Math.min(done.length, N), cols = N;
+  const sw = Math.min(H * .6, W / (1 + (cols - 1) * .72)), sh = sw * 1.18, step = (W - sw) / Math.max(1, cols - 1), base = (H - sh) / 2 + sw * .106;
+  let defs = '', o = '';
+  for (let i = 0; i < N; i++) {
+    const x = i * step, y = base + (i % 2 ? H * .06 : -H * .06), lit = i < n, col = specAt(N > 1 ? i / (N - 1) : .5);
+    defs += `<linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="${lit ? .85 : .08}"/><stop offset="1" stop-color="${col}" stop-opacity="${lit ? .35 : .03}"/></linearGradient>`;
+    o += `<g class="sheet" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) skewY(-12)">` +
+      `<rect x="3" y="10" width="${sw}" height="${sh}" rx="${sw * .1}" fill="${lit ? col : 'transparent'}" opacity="${lit ? .25 : 0}" style="filter:blur(8px)"/>` +
+      `<rect width="${sw}" height="${sh}" rx="${sw * .1}" fill="url(#g${i})" stroke="${lit ? 'rgba(255,255,255,.95)' : 'var(--muted)'}" stroke-opacity="${lit ? 1 : .45}" stroke-width="${lit ? 1.6 : 1.2}" ${lit ? '' : 'stroke-dasharray="4 6"'}/>` +
+      (lit ? `<rect x="${sw * .08}" y="${sh * .05}" width="${sw * .84}" height="2" rx="1" fill="#fff" opacity=".8"/>` : '') + `</g>`;
+  }
+  s.innerHTML = `<defs>${defs}</defs>${o}`;
+  $('#sheetsFig').setAttribute('aria-label', `Team progress: ${n} of ${N} teammates have submitted`);
+}
+function drawTrend() {
+  const s = $('#trend'), W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const N = size(), pts = done.map(d => d.at).filter(t => t > 0).sort((a, b) => a - b), due = parseDay(cfg.due);
+  if (!pts.length) { s.innerHTML = `<text x="0" y="${H / 2}">The line starts with the first submission.</text>`; return; }
+  const t0 = sod(pts[0]), t1 = Math.max(sod(Date.now()) + DAY, due ? due.getTime() + DAY : 0, t0 + 4 * DAY), pl = 22, pr = 6, pt = 8, pb = 20;
+  const x = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr), y = v => pt + (1 - Math.min(v, N) / N) * (H - pt - pb);
+  let d = `M${x(t0)},${y(0)}`; pts.forEach((t, i) => { d += `H${x(t)}V${y(i + 1)}`; }); d += `H${x(Math.min(Date.now(), t1))}`;
+  let o = `<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="${SPEC[0]}"/><stop offset=".5" stop-color="${SPEC[1]}"/><stop offset="1" stop-color="${SPEC[3]}"/></linearGradient></defs>`;
+  o += `<line x1="${pl}" x2="${W - pr}" y1="${y(N)}" y2="${y(N)}" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+  o += `<text x="0" y="${y(N) + 4}">${N}</text><text x="0" y="${y(0) + 4}">0</text>`;
+  if (due) { const dx = x(due.getTime() + DAY * .5); o += `<line x1="${dx}" x2="${dx}" y1="${pt}" y2="${H - pb}" stroke="#d27a5a" stroke-width="1.5"/><text x="${Math.min(dx + 4, W - 28)}" y="${pt + 10}" style="fill:#d27a5a">Due</text>`; }
+  o += `<path d="${d}" fill="none" stroke="url(#tg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (W > 260) o += `<text x="${pl}" y="${H - 4}">${esc(fmt(new Date(t0)))}</text><text x="${W - pr}" y="${H - 4}" text-anchor="end">${esc(fmt(new Date(t1 - DAY)))}</text>`;
+  s.innerHTML = o;
+}
+function readout() {
+  const N = size(), n = Math.min(done.length, N), left = N - n;
+  $('#pct').textContent = Math.round(n / N * 100) + '%';
+  $('#cnt').textContent = `${n} of ${N} teammates have submitted` + (left ? `; ${left} to go.` : '. Everyone is in.');
+  const due = parseDay(cfg.due); let t = '';
+  if (due) { const dd = Math.round((due - sod(Date.now())) / DAY); t = `Due ${fmt(due)}, ` + (dd > 1 ? `${dd} days left` : dd === 1 ? 'tomorrow' : dd === 0 ? 'today' : `${-dd} day${dd < -1 ? 's' : ''} ago`); }
+  else if (admin) t = 'No due date yet: set one under Team report, Settings.';
+  if (me) t += (t ? '. ' : '') + 'You are in.';
+  $('#due').textContent = t;
+}
+function showNames() {
+  const w = $('#names'); w.innerHTML = ''; if (!admin) return;
+  who.forEach(n => { const s = document.createElement('span'); s.textContent = n; w.append(s); });
+}
+const drawAll = () => { drawSheets(); drawTrend(); readout(); };
+const roA = new ResizeObserver(drawSheets); roA.observe($('#sheets'));
+const roB = new ResizeObserver(drawTrend); roB.observe($('#trend'));
+
+/* report */
+const vals = (k, f) => resp.map(a => a?.[k]?.[f]);
+function report() {
+  const n = resp.length;
+  $('#rN').textContent = n ? `${n} answer${n > 1 ? 's' : ''} in. This report updates live as people submit.` : 'Waiting for answers. This report builds itself as each one arrives.';
+  if (!n) return;
+  const rows = LENSES.map(([id, name, col]) => { const v = vals('mm', id).map(s => STAGES.indexOf(s)).filter(i => i >= 0).sort((a, b) => a - b), c = [0, 0, 0, 0]; v.forEach(i => c[i]++);
+    const lo = v.length ? v[0] : 0, hi = v.length ? v[v.length - 1] : 0, m = v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null; return { id, name, col, c, lo, sp: hi - lo, m }; });
+  const srt = rows.filter(r => r.sp > 0).sort((a, b) => b.sp - a.sp), cut = srt[3]?.sp, hot = srt.slice(0, 3).filter(r => cut === undefined || r.sp > cut).map(r => r.id);
+  $('#rLens').innerHTML = `<div class="lr hd"><div></div><div>${STAGES.map(s => `<span>${s}</span>`).join('')}</div><div></div></div>` + rows.map(r => {
+    const mid = r.m === null ? 'No scores' : Number.isInteger(r.m) ? 'Middle: ' + STAGES[r.m] : 'Middle: ' + STAGES[Math.floor(r.m)] + ' to ' + STAGES[Math.ceil(r.m)];
+    return `<div class="lr" style="--lc:${r.col}"><div class="ln"><b>${r.name}</b><span>${mid}</span>${hot.includes(r.id) ? '<span class="hot">Discuss first</span>' : ''}</div><div class="track"><div class="spn" style="left:${r.lo * 25 + 12.5}%;width:${r.sp * 25}%"></div>${r.c.map(c => `<div class="cell">${'<i></i>'.repeat(c)}</div>`).join('')}</div><div class="sp">${r.sp ? r.sp + ' stage' + (r.sp > 1 ? 's' : '') + ' apart' : 'All agree'}</div></div>`; }).join('');
+  $('#rCom').innerHTML = coms().map(c => { const k = [0, 0, 0, 0], ev = [];
+    resp.forEach(a => { const v = ST.indexOf(a?.com?.[c.id]); if (v >= 0) k[v]++; const e = a?.ev?.[c.id]; if (typeof e === 'string' && e.trim()) ev.push({ v, e: e.slice(0, 280) }); });
+    const tot = k.reduce((s, x) => s + x, 0) || 1;
+    return `<div class="cr"><div class="ct"><b>${esc(c.t)}</b><span>${esc(c.a)}</span></div><div class="bar" role="img" aria-label="${ST.map((s, i) => s + ' ' + k[i]).join(', ')}">${k.map((x, i) => x ? `<span class="v${i}" style="width:${x / tot * 100}%">${x}</span>` : '').join('')}</div>` +
+      (ev.length ? `<details><summary>${ev.length} piece${ev.length > 1 ? 's' : ''} of evidence</summary><ul class="ev">${mix(ev).map(x => `<li>${x.v >= 0 ? `<span class="tag v${x.v}">${ST[x.v]}</span>` : ''}${esc(x.e)}</li>`).join('')}</ul></details>` : '') + `</div>`; }).join('');
+  const T = k => mix(resp.map(a => a?.[k]).filter(x => typeof x === 'string' && x.trim()).map(x => x.slice(0, 600)));
+  const cards = a => a.length ? a.map(x => `<div class="card">${esc(x)}</div>`).join('') : '<p class="empty">None yet.</p>';
+  $('#rUnsaid').innerHTML = cards(T('unsaid'));
+  $('#rSsk').innerHTML = [['start', 'Start'], ['stop', 'Stop'], ['keep', 'Keep']].map(([k, l]) => `<div class="col"><h3>${l}</h3>${cards(T(k))}</div>`).join('');
+}
+$('#copy').addEventListener('click', async () => {
+  const L = [`Reflect and Refract 2026: team report, ${resp.length} of ${size()} answers`, '', 'MATURITY MIRROR (Forming / Storming / Norming / Performing)'];
+  LENSES.forEach(([id, name]) => { const c = [0, 0, 0, 0]; vals('mm', id).forEach(s => { const i = STAGES.indexOf(s); if (i >= 0) c[i]++; }); L.push(`${name}: ${c.join(' / ')}`); });
+  L.push('', 'APRIL COMMITMENTS (Kept / Drifted / Dropped / Never started)');
+  coms().forEach(c => { const k = [0, 0, 0, 0]; vals('com', c.id).forEach(s => { const i = ST.indexOf(s); if (i >= 0) k[i]++; }); L.push(`${c.t}: ${k.join(' / ')}`);
+    mix(vals('ev', c.id).filter(x => typeof x === 'string' && x.trim())).forEach(e => L.push('  Evidence: ' + e)); });
+  [['unsaid', 'THE UNSAID'], ['start', 'START'], ['stop', 'STOP'], ['keep', 'KEEP']].forEach(([k, h]) => { L.push('', h); mix(resp.map(a => a?.[k]).filter(x => typeof x === 'string' && x.trim())).forEach(x => L.push('- ' + x)); });
+  const b = $('#copy'); try { await navigator.clipboard.writeText(L.join('\n')); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Copy blocked here'; } setTimeout(() => b.textContent = 'Copy as text', 2000);
+});
+
+/* settings */
+function fillSettings() {
+  if (!admin) return; const f = document.activeElement;
+  if (f !== $('#sSize')) $('#sSize').value = size();
+  if (f !== $('#sDue')) $('#sDue').value = cfg.due || '';
+  if (f !== $('#sCom')) $('#sCom').value = coms().map(c => (c.a ? c.a + ' | ' : '') + c.t).join('\n');
+}
+$('#sSave').addEventListener('click', async () => {
+  const m = $('#sMsg'); if (!admin) { m.textContent = 'Not connected.'; return; }
+  const old = coms(), used = new Set();
+  const list = $('#sCom').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 30).map(l => { const i = l.indexOf('|'); const a = i < 0 ? '' : l.slice(0, i).trim(), t = (i < 0 ? l : l.slice(i + 1)).trim();
+    let id = (old.find(o => o.t === t && !used.has(o.id)) || {}).id || ('x' + hash(t).toString(36)); while (used.has(id)) id += 'b'; used.add(id); return { id, a, t }; }).filter(x => x.t);
+  const next = { teamSize: Math.max(1, Math.min(20, parseInt($('#sSize').value) || 6)), due: /^\d{4}-\d{2}-\d{2}$/.test($('#sDue').value) ? $('#sDue').value : '', commitments: list };
+  m.textContent = 'Saving…'; try { await rpc('rr_save_settings', { p_admin: akey, p_team_size: next.teamSize, p_due: next.due || null, p_commitments: next.commitments }); m.textContent = 'Saved.'; refresh(); } catch (e) { m.textContent = 'Could not save; try again.'; }
+});
+
+/* views */
+function route() {
+  const r = location.hash === '#report' && admin;
+  $('#pw').hidden = r; $('#rp').hidden = !r;
+  $('#v-pw').toggleAttribute('aria-current', !r); $('#v-rp').toggleAttribute('aria-current', r);
+  (r ? $('#v-rp') : $('#v-pw')).setAttribute('aria-current', 'page');
+  $('#h1').textContent = r ? 'Team report' : 'Your pre-work';
+  $('#sub').textContent = r ? 'Live from everyone\'s submissions. Open it with the co-facilitator first; reveal it in the room.' : ''; $('#sub').hidden = !r;
+}
+addEventListener('hashchange', route);
+
+/* boot */
+(() => { const m = /^#(k|a)=([A-Za-z0-9_-]{16,})$/.exec(location.hash);
+  if (m) { ls.set(m[1] === 'k' ? 'rr26-token' : 'rr26-admin', m[2]); history.replaceState(null, '', location.pathname + location.search + (m[1] === 'a' ? '#report' : '')); } })();
+token = ls.get('rr26-token'); akey = ls.get('rr26-admin');
+try { mine = JSON.parse(ls.get(MINE) || 'null'); } catch (e) { mine = null; }
+state = load(); build(); drawAll(); route();
+const slow = setTimeout(() => { if (!loaded) $('#cnt').textContent = 'Still connecting. Check your connection; this page keeps trying.'; }, 10000);
+async function refresh() {
+  if (!token && !akey) { clearTimeout(slow); $('#cnt').textContent = 'Open this page from your personal link to submit and see team progress.'; return; }
+  try {
+    const s = await rpc('rr_state', { p_token: token || null, p_admin: akey || null });
+    loaded = true; clearTimeout(slow);
+    const was = admin; admin = !!s.admin; me = !!s.me;
+    cfg = { teamSize: s.teamSize, due: s.due || '', commitments: s.commitments };
+    const k = JSON.stringify(cfg.commitments || null);
+    if (k !== cfgKey) { cfgKey = k; if (!$('#pw').contains(document.activeElement)) build(); }
+    done = (s.done || []).map(at => ({ at: +at || 0 })); who = Array.isArray(s.names) ? s.names : [];
+    resp = (s.responses || []).filter(a => a && typeof a === 'object');
+    if (admin !== was) { $('#views').hidden = !admin; route(); }
+    drawAll(); showNames(); fillSettings(); if (admin) report(); update();
+    if (me && !toldMe) { toldMe = true; status(mine ? 'You have already submitted. Changes here update your answers when you press the button.' : 'You already submitted from another phone or browser.'); }
+  } catch (e) {
+    clearTimeout(slow);
+    if (String(e?.code).includes('not_allowed')) $('#cnt').textContent = 'This link is not recognised. Ask Ramo for your personal link.';
+    else if (!loaded) $('#cnt').textContent = 'Could not reach the team data. Check your connection and reload.';
+  }
+}
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}
+</script>
+</body>
+</html>
