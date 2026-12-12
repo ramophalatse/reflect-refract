@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,"He
 .light{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40vmax 34vmax at 88% 18%,color-mix(in srgb,var(--sky) 42%,transparent),transparent 70%),radial-gradient(38vmax 32vmax at 6% 58%,color-mix(in srgb,var(--violet) 26%,transparent),transparent 70%),radial-gradient(42vmax 30vmax at 92% 92%,color-mix(in srgb,var(--peach) 34%,transparent),transparent 70%)}
 .mast{position:relative;margin:0;line-height:0}
 [hidden]{display:none!important}
-.mast img{display:block;width:100%;max-width:100%;height:min(52svh,600px,calc(100vw * 1028 / 2400));object-fit:cover;object-position:50% 56%}
+.mast img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:2400/599}
 .mast::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(to bottom,transparent,var(--bg))}
 h1,h2,.n,.disp{font-family:Righteous,"Arial Rounded MT Bold",Arial,sans-serif;font-weight:400}
 .wrap{max-width:908px;margin:0 auto;padding:0 max(4vw,16px)}
@@ -162,7 +162,7 @@ ul.ev{margin:6px 0 0;padding-left:0;list-style:none}ul.ev li{padding:6px 0;borde
 <body>
 <div class="light" aria-hidden="true"></div>
 <figure class="mast">
-  <img src="masthead.jpg" srcset="masthead-1200.jpg 1200w, masthead.jpg 2400w" sizes="100vw" width="2400" height="1028" alt="reflect &amp; refract">
+  <img src="masthead.jpg" srcset="masthead-1200.jpg 1200w, masthead.jpg 2400w" sizes="100vw" width="2400" height="599" alt="reflect &amp; refract">
 </figure>
 
 <div class="wrap">
