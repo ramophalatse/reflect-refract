@@ -108,6 +108,8 @@ input:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--c,var(--vio
 .mm input:checked+label{background:color-mix(in srgb,var(--k) 38%,var(--field));border-color:var(--k);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ssk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.skip-feedback{display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content;cursor:pointer}
+.skip-feedback input{margin:0;width:18px;height:18px;accent-color:var(--violet)}
 .send{margin:28px 0 0;padding:clamp(22px,3.4vw,36px);position:relative;overflow:hidden}
 .send::before{content:"";position:absolute;inset:auto -10% -60% 30%;height:140%;background:var(--spec);opacity:.22;filter:blur(40px);pointer-events:none}
 .send>*{position:relative}
@@ -229,8 +231,9 @@ ul.ev{margin:6px 0 0;padding-left:0;list-style:none}ul.ev li{padding:6px 0;borde
 
   <section class="task pane" id="t6" style="--c:#f2a07e">
     <h2><span class="n">6</span>Feedback for Ramo<span class="tick" data-t="6"></span></h2>
-    <p class="lead">Please share specific examples or behaviours.</p>
-    <div class="ssk">
+    <p class="lead">If you have feedback, please share specific examples or behaviours.</p>
+    <label class="skip-feedback"><input type="checkbox" data-k="skipFeedback" aria-controls="feedbackFields">Skip this section</label>
+    <div class="ssk" id="feedbackFields">
       <div><label class="f" for="start">Start</label><textarea id="start" data-k="start"></textarea></div>
       <div><label class="f" for="stop">Stop</label><textarea id="stop" data-k="stop"></textarea></div>
       <div><label class="f" for="keep">Keep</label><textarea id="keep" data-k="keep"></textarea></div>
@@ -239,7 +242,7 @@ ul.ev{margin:6px 0 0;padding-left:0;list-style:none}ul.ev li{padding:6px 0;borde
 
   <div class="send pane" id="send">
     <h2>Send it anonymously</h2>
-    <p id="sendLine">Tasks 2 and 3 need a score on every line; the rest can be short. Your name is not attached.</p>
+    <p id="sendLine">Tasks 2 and 3 need a score on every line. Feedback for Ramo is optional. Your answers are anonymous.</p>
     <div class="actions"><button class="cta" id="submit" type="button">Submit</button></div>
     <div class="status" id="status" role="status"></div>
   </div>
@@ -324,7 +327,11 @@ function build() {
   fill(); update();
 }
 const fill = () => {
-  $$('[data-k]').forEach(el => { if (document.activeElement !== el) el.value = state[el.dataset.k] || ''; });
+  $$('[data-k]').forEach(el => {
+    const value = state[el.dataset.k];
+    if (el.type === 'checkbox') el.checked = Boolean(value);
+    else if (document.activeElement !== el) el.value = value || '';
+  });
   $$('#pw input[type=radio]').forEach(el => { el.checked = state[el.name] === el.value; });
 };
 const has = k => String(state[k] || '').trim() !== '';
@@ -334,19 +341,21 @@ const tasks = () => [
   LENSES.every(([id]) => has(id)),
   has('proud') && has('sideways'),
   has('unsaid'),
-  has('start') && has('stop') && has('keep')
+  state.skipFeedback || (has('start') && has('stop') && has('keep'))
 ];
 const update = () => {
   const d = tasks(), n = d.filter(Boolean).length;
-  $$('#meter a').forEach((s, i) => { s.classList.toggle('on', d[i]); s.setAttribute('aria-label', `Task ${i + 1}${d[i] ? ', done' : ''}`); });
+  const label = i => i === 5 && state.skipFeedback ? 'Skipped' : d[i] ? 'Done' : '';
+  $$('#meter a').forEach((s, i) => { s.classList.toggle('on', d[i]); s.setAttribute('aria-label', [`Task ${i + 1}`, label(i).toLowerCase()].filter(Boolean).join(', ')); });
   $('#meterTxt').textContent = n === 6 ? 'All 6 done' : `${n} of 6 done`;
-  $$('.tick').forEach(t => { const ok = d[+t.dataset.t - 1]; t.textContent = ok ? 'Done' : ''; t.classList.toggle('done', ok); });
+  $$('.tick').forEach(t => { const i = +t.dataset.t - 1; t.textContent = label(i); t.classList.toggle('done', d[i]); });
+  $('#feedbackFields').hidden = Boolean(state.skipFeedback);
   $('#submit').textContent = mine ? 'Update my answers' : 'Submit';
 };
 const status = (m, err) => { const s = $('#status'); s.textContent = m; s.classList.toggle('err', !!err); };
 document.addEventListener('input', e => {
   const el = e.target; if (!el.closest || !el.closest('#pw')) return;
-  if (el.dataset && el.dataset.k) state[el.dataset.k] = el.value;
+  if (el.dataset && el.dataset.k) state[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
   else if (el.type === 'radio') state[el.name] = el.value;
   else return;
   save(); update(); if ($('#status').textContent && !mine) status('');
@@ -357,7 +366,8 @@ $('#submit').addEventListener('click', async () => {
   const cs = coms(), missC = cs.filter(c => !ST.includes(state[c.id])).length, missL = LENSES.filter(([id]) => !STAGES.includes(state[id])).length;
   if (missC || missL) { status(`Still to score: ${[missC ? missC + ' commitment' + (missC > 1 ? 's' : '') : '', missL ? missL + ' maturity lens' + (missL > 1 ? 'es' : '') : ''].filter(Boolean).join(' and ')}.`, true); location.hash = missC ? '#t2' : '#t3'; return; }
   const t = k => String(state[k] || '').trim().slice(0, 600);
-  const a = { com: {}, mm: {}, unsaid: t('unsaid'), start: t('start'), stop: t('stop'), keep: t('keep') };
+  const a = { com: {}, mm: {}, unsaid: t('unsaid') };
+  ['start', 'stop', 'keep'].forEach(k => { a[k] = state.skipFeedback ? '' : t(k); });
   cs.forEach(c => { a.com[c.id] = state[c.id]; });
   LENSES.forEach(([id]) => a.mm[id] = state[id]);
   const btn = $('#submit'); btn.disabled = true; status('Sending…');
