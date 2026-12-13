@@ -9,7 +9,8 @@
 --   and no timestamp, reshuffled on every write, so row order and
 --   transaction ids cannot tie an answer to a done record.
 -- * The report (rr_state with the facilitator key) returns answers only
---   once everyone has submitted or the due date has passed.
+--   once everyone has submitted or the due date has passed. Both new
+--   submissions and edits close at the same point.
 -- * Links carry neutral labels (Link 1..n).
 
 create extension if not exists pgcrypto with schema extensions;
@@ -47,10 +48,20 @@ alter table rr.roster   enable row level security;
 alter table rr.done     enable row level security;
 alter table rr.pool     enable row level security;
 
+create or replace function rr.collection_closed(p_due date, p_team_size int, p_submitted int)
+returns boolean
+language sql
+volatile
+set search_path = ''
+as $$
+  select p_submitted >= p_team_size
+    or coalesce((clock_timestamp() at time zone 'Africa/Johannesburg')::date > p_due, false);
+$$;
+
 create or replace function public.rr_state(p_token text default null, p_admin text default null)
 returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path = ''
 as $$
@@ -61,14 +72,15 @@ declare
   n_done int;
   is_open boolean;
 begin
-  select * into s from rr.settings where id = 1;
+  -- Wait for any accepted submission or settings change before opening the report.
+  select * into s from rr.settings where id = 1 for share;
   is_admin  := p_admin is not null and s.admin_hash = extensions.crypt(p_admin, s.admin_hash);
   is_member := p_token is not null and exists (select 1 from rr.roster where token = p_token);
   if not (is_admin or is_member) then
     raise exception 'not_allowed' using errcode = '42501';
   end if;
   select count(*) into n_done from rr.done;
-  is_open := n_done >= s.team_size or (s.due is not null and (now() at time zone 'Africa/Johannesburg')::date > s.due);
+  is_open := rr.collection_closed(s.due, s.team_size, n_done);
   return jsonb_build_object(
     'admin', is_admin,
     'teamSize', s.team_size,
@@ -91,6 +103,8 @@ security definer
 set search_path = ''
 as $$
 declare
+  s rr.settings;
+  n_done int;
   v jsonb;
   el jsonb;
   nv jsonb;
@@ -103,7 +117,13 @@ begin
     raise exception 'bad_input' using errcode = '22023';
   end if;
 
+  -- Serialise submissions and settings changes with each other and report reads.
+  select * into strict s from rr.settings where id = 1 for update;
   select items into v from rr.pool where id = 1 for update;
+  select count(*) into n_done from rr.done;
+  if rr.collection_closed(s.due, s.team_size, n_done) then
+    raise exception 'collection_closed' using errcode = 'P0001';
+  end if;
   select e into el from jsonb_array_elements(v) e where e->>'rid' = p_rid::text;
 
   if el is not null then
@@ -135,16 +155,24 @@ set search_path = ''
 as $$
 declare
   s rr.settings;
+  n_done int;
+  next_size int := greatest(1, least(20, coalesce(p_team_size, 6)));
 begin
-  select * into s from rr.settings where id = 1;
-  if p_admin is null or s.admin_hash <> extensions.crypt(p_admin, s.admin_hash) then
+  select * into s from rr.settings where id = 1 for update;
+  if not found or p_admin is null or s.admin_hash <> extensions.crypt(p_admin, s.admin_hash) then
     raise exception 'not_allowed' using errcode = '42501';
   end if;
   if jsonb_typeof(p_commitments) <> 'array' or jsonb_array_length(p_commitments) > 30 or length(p_commitments::text) > 20000 then
     raise exception 'bad_input' using errcode = '22023';
   end if;
+  if next_size <> s.team_size or p_due is distinct from s.due then
+    select count(*) into n_done from rr.done;
+    if rr.collection_closed(s.due, s.team_size, n_done) then
+      raise exception 'collection_closed' using errcode = 'P0001';
+    end if;
+  end if;
   update rr.settings
-     set team_size = greatest(1, least(20, coalesce(p_team_size, 6))),
+     set team_size = next_size,
          due = p_due,
          commitments = p_commitments
    where id = 1;
