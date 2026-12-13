@@ -9,8 +9,8 @@
 --   and no timestamp, reshuffled on every write, so row order and
 --   transaction ids cannot tie an answer to a done record.
 -- * The report (rr_state with the facilitator key) returns answers only
---   once everyone has submitted or the due date has passed. Both new
---   submissions and edits close at the same point.
+--   once everyone has submitted or the due date has passed. Existing answers
+--   become final at that point. Unused links can still submit once.
 -- * Links carry neutral labels (Link 1..n).
 
 create extension if not exists pgcrypto with schema extensions;
@@ -48,7 +48,7 @@ alter table rr.roster   enable row level security;
 alter table rr.done     enable row level security;
 alter table rr.pool     enable row level security;
 
-create or replace function rr.collection_closed(p_due date, p_team_size int, p_submitted int)
+create or replace function rr.report_open(p_due date, p_team_size int, p_submitted int)
 returns boolean
 language sql
 volatile
@@ -80,7 +80,7 @@ begin
     raise exception 'not_allowed' using errcode = '42501';
   end if;
   select count(*) into n_done from rr.done;
-  is_open := rr.collection_closed(s.due, s.team_size, n_done);
+  is_open := rr.report_open(s.due, s.team_size, n_done);
   return jsonb_build_object(
     'admin', is_admin,
     'teamSize', s.team_size,
@@ -120,15 +120,15 @@ begin
   -- Serialise submissions and settings changes with each other and report reads.
   select * into strict s from rr.settings where id = 1 for update;
   select items into v from rr.pool where id = 1 for update;
-  select count(*) into n_done from rr.done;
-  if rr.collection_closed(s.due, s.team_size, n_done) then
-    raise exception 'collection_closed' using errcode = 'P0001';
-  end if;
   select e into el from jsonb_array_elements(v) e where e->>'rid' = p_rid::text;
 
   if el is not null then
     if el->>'h' <> extensions.crypt(p_secret, el->>'h') then
       raise exception 'not_allowed' using errcode = '42501';
+    end if;
+    select count(*) into n_done from rr.done;
+    if rr.report_open(s.due, s.team_size, n_done) then
+      raise exception 'collection_closed' using errcode = 'P0001';
     end if;
     select jsonb_agg(case when e->>'rid' = p_rid::text then jsonb_set(e, '{a}', p_a) else e end) into nv
       from jsonb_array_elements(v) e;
@@ -167,7 +167,7 @@ begin
   end if;
   if next_size <> s.team_size or p_due is distinct from s.due then
     select count(*) into n_done from rr.done;
-    if rr.collection_closed(s.due, s.team_size, n_done) then
+    if rr.report_open(s.due, s.team_size, n_done) then
       raise exception 'collection_closed' using errcode = 'P0001';
     end if;
   end if;
