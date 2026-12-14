@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-419WqiAaimJtQH9JwtlIz67V5t6DMfMkge0vveSOxjE=' 'sha256-Rt/z1y3raMsq2FyWZLMDlbosNyDjfXfXOKkho5jeyl4='; style-src 'unsafe-inline'; img-src data:; frame-src blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BBYarqnYx5SGiCm2Nb/ktcJiLPy+GwP/vwl5dcrVjHI=' 'sha256-Rt/z1y3raMsq2FyWZLMDlbosNyDjfXfXOKkho5jeyl4='; style-src 'unsafe-inline'; img-src data:; frame-src blob:; base-uri 'none'; form-action 'none'">
   <title>Reflect &amp; Refract 2026 | What we said</title>
   <style>
     body { margin: 0; color: #211d31; background: #f8f7fc; font: 16px/1.6 'Avenir Next', Avenir, system-ui, sans-serif; }
@@ -58,7 +58,9 @@
         frame = document.createElement('iframe');
         frame.title = 'Reflect & Refract team findings';
         frame.referrerPolicy = 'no-referrer';
-        frame.src = reportUrl;
+        const section = new URLSearchParams(location.search).get('section');
+        const anchor = section && /^[a-z][a-z0-9-]{0,60}$/.test(section) ? '#' + section : '';
+        frame.src = reportUrl + anchor;
         document.body.append(frame);
         notice.hidden = true;
       } catch {
